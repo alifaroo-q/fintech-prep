@@ -4,7 +4,7 @@ import { bigint, check, index, pgEnum, pgTable, text, timestamp, uuid } from 'dr
 export const accountType = pgEnum('account_type', ['asset', 'liability', 'equity', 'revenue', 'expense']);
 export const direction = pgEnum('direction', ['debit', 'credit']);
 
-// Single-currency by design; module 05 adds per-currency balancing.
+// Single-currency by design; module 02 adds per-currency balancing.
 // No balance column: balance is always SUM(entries). See src/ledger.ts.
 export const accounts = pgTable('accounts', {
   id: uuid().primaryKey().default(sql`uuidv7()`),
@@ -18,9 +18,13 @@ export const accounts = pgTable('accounts', {
 export const transactions = pgTable('transactions', {
   id: uuid().primaryKey().default(sql`uuidv7()`),
   description: text().notNull(),
-  effectiveAt: timestamp('effective_at', { withTimezone: true }).notNull(),
-  recordedAt: timestamp('recorded_at', { withTimezone: true }).notNull().defaultNow(),
+  valueAt: timestamp('value_at', { withTimezone: true }).notNull(),
+  bookedAt: timestamp('booked_at', { withTimezone: true }).notNull().defaultNow(),
   reversesTransactionId: uuid('reverses_transaction_id').unique().references((): any => transactions.id),
+  // Tamper-evident hash chain populated at COMMIT by the deferred seal trigger.
+  chainSeq: bigint('chain_seq', { mode: 'bigint' }).unique(),
+  prevHash: text('prev_hash'),
+  hash: text('hash'),
 });
 
 export const entries = pgTable(

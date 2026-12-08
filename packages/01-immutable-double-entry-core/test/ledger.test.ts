@@ -58,7 +58,7 @@ async function withClients<T>(n: number, fn: (...clients: PoolClient[]) => Promi
 async function beginPosting(client: PoolClient, description: string, legs: Leg[], txId: string = randomUUID()) {
   const tx = drizzle({ client });
   await client.query('begin');
-  await tx.insert(transactions).values({ id: txId, description, effectiveAt: new Date() });
+  await tx.insert(transactions).values({ id: txId, description, valueAt: new Date() });
   if (legs.length) await tx.insert(entries).values(legs.map((leg) => ({ ...leg, transactionId: txId })));
   return txId;
 }
@@ -80,7 +80,7 @@ function barrier(parties: number, timeoutMs = 5_000) {
 describe('balanced postings', () => {
   test('commit, and balances are derived from entries', async () => {
     const { cash, revenue } = await openAccounts();
-    await postTransaction(db, { description: 'sale', effectiveAt: new Date(), legs: [debit(cash, 1000n), credit(revenue, 1000n)] });
+    await postTransaction(db, { description: 'sale', valueAt: new Date(), legs: [debit(cash, 1000n), credit(revenue, 1000n)] });
 
     expect(await balanceOf(db, cash)).toBe(1000n);
     expect(await balanceOf(db, revenue)).toBe(-1000n);
@@ -97,11 +97,11 @@ describe('balanced postings', () => {
     });
   });
 
-  test('balance can be read as of an effective time', async () => {
+  test('balance can be read as of a value time', async () => {
     const { cash, revenue } = await openAccounts();
     const yesterday = new Date(Date.now() - 86_400_000);
-    await postTransaction(db, { description: 'old sale', effectiveAt: yesterday, legs: [debit(cash, 300n), credit(revenue, 300n)] });
-    await postTransaction(db, { description: 'new sale', effectiveAt: new Date(), legs: [debit(cash, 50n), credit(revenue, 50n)] });
+    await postTransaction(db, { description: 'old sale', valueAt: yesterday, legs: [debit(cash, 300n), credit(revenue, 300n)] });
+    await postTransaction(db, { description: 'new sale', valueAt: new Date(), legs: [debit(cash, 50n), credit(revenue, 50n)] });
 
     expect(await balanceOf(db, cash, new Date(yesterday.getTime() + 1))).toBe(300n);
     expect(await balanceOf(db, cash)).toBe(350n);
@@ -135,7 +135,7 @@ describe('unbalanced postings roll back', () => {
   test('through postTransaction too, since the app layer does not check', async () => {
     const { cash, revenue } = await openAccounts();
     await rejectsWith(
-      postTransaction(db, { description: 'bad', effectiveAt: new Date(), legs: [debit(cash, 10n), credit(revenue, 9n)] }),
+      postTransaction(db, { description: 'bad', valueAt: new Date(), legs: [debit(cash, 10n), credit(revenue, 9n)] }),
       UNBALANCED,
     );
     expect(await balanceOf(db, cash)).toBe(0n);
@@ -144,7 +144,7 @@ describe('unbalanced postings roll back', () => {
   test.each([0n, -100n])('rejects amount %s at INSERT', async (amount) => {
     const { cash, revenue } = await openAccounts();
     await rejectsWith(
-      postTransaction(db, { description: 'bad amount', effectiveAt: new Date(), legs: [debit(cash, amount), credit(revenue, amount)] }),
+      postTransaction(db, { description: 'bad amount', valueAt: new Date(), legs: [debit(cash, amount), credit(revenue, amount)] }),
       CHECK_VIOLATION,
     );
   });
@@ -215,7 +215,7 @@ describe('concurrent unbalanced writes', () => {
 describe('append-only', () => {
   test('UPDATE and DELETE on posted rows are rejected', async () => {
     const { cash, revenue } = await openAccounts();
-    const txId = await postTransaction(db, { description: 'sale', effectiveAt: new Date(), legs: [debit(cash, 10n), credit(revenue, 10n)] });
+    const txId = await postTransaction(db, { description: 'sale', valueAt: new Date(), legs: [debit(cash, 10n), credit(revenue, 10n)] });
 
     await rejectsWith(db.update(entries).set({ amount: 1n }).where(eq(entries.transactionId, txId)), APPEND_ONLY);
     await rejectsWith(db.delete(entries).where(eq(entries.transactionId, txId)), APPEND_ONLY);

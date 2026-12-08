@@ -454,8 +454,8 @@ code { overflow-wrap: anywhere; }
       </svg></div>
       <figcaption><span class="fig-n">Fig. 2</span>Read-modify-write on one column keeps only the last writer; inserts never overwrite, so the SUM counts every writer.</figcaption>
     </figure>
-    <p>The column also forgets. It cannot say what the balance was on 3 March, or why it is what it is. The entries carry <span class="ve-ref" data-ref="time" tabindex="0">effective_at</span>, so <code>balanceOf(db, id, asOf)</code> answers that with a filter.</p>
-    <p>The cost: a read scans every entry for the account. At scale, add periodic checkpoints and sum only the newer entries. A check such as “cash must not go negative” still needs a row lock or SERIALIZABLE; module 04 adds that.</p>
+    <p>The column also forgets. It cannot say what the balance was on 3 March, or why it is what it is. The entries carry <span class="ve-ref" data-ref="time" tabindex="0">value_at</span>, so <code>balanceOf(db, id, asOf)</code> answers that with a filter.</p>
+    <p>The cost: a read scans every entry for the account. At scale, add periodic checkpoints and sum only the newer entries. A check such as “cash must not go negative” still needs a row lock or SERIALIZABLE; module 03 adds that.</p>
   </section>
 
   <section id="schema">
@@ -468,7 +468,7 @@ code { overflow-wrap: anywhere; }
         <g class="ve-n"><rect class="sh" x="30" y="40" width="270" height="190" rx="4"/>
           <text x="165" y="58">transactions</text><path class="rule" d="M30 76H300"/>
           <text class="lx" x="46" y="100">id uuid PK</text><text class="lx" x="46" y="126">description</text>
-          <text class="lx" x="46" y="152" data-ref="time">effective_at</text><text class="lx" x="46" y="178" data-ref="time">recorded_at</text>
+          <text class="lx" x="46" y="152" data-ref="time">value_at</text><text class="lx" x="46" y="178" data-ref="time">booked_at</text>
           <text class="lx dim" x="46" y="204">reverses_transaction_id</text></g>
         <g class="ve-n is-key" data-ref="trigger"><rect class="sh" x="360" y="40" width="260" height="190" rx="4"/>
           <text x="490" y="58">entries</text><path class="rule" d="M360 76H620"/>
@@ -625,7 +625,7 @@ code { overflow-wrap: anywhere; }
       <div><span class="chip warn">not sealed</span><p>A later session can add a balanced pair to a committed transaction. The sum stays 0, but the posted transaction changes.</p></div>
       <div><span class="chip warn">O(n²)</span><p>The trigger fires once per entry and sums all entries each time.</p></div>
       <div><span class="chip warn">no helper</span><p><code>reverses_transaction_id</code> exists, with no reversal function or test.</p></div>
-      <div><span class="chip warn">as-of only</span><p><code>balanceOf</code> filters on <code>effective_at</code>, not <code>recorded_at</code>.</p></div>
+      <div><span class="chip warn">as-of only</span><p><code>balanceOf</code> filters on <code>value_at</code>, not <code>booked_at</code>.</p></div>
       <div><span class="chip warn">outcome only</span><p>The cross-session test does not check whether session B blocks or fails at once.</p></div>
     </div>
   </section>

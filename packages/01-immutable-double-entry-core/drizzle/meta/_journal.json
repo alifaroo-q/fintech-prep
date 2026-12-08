@@ -15,6 +15,27 @@
       "when": 1794076680820,
       "tag": "0001_ledger_invariants",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794141743279,
+      "tag": "0002_rename_time_axes",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796491907513,
+      "tag": "0003_transaction_hash_chain",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796491926306,
+      "tag": "0004_immutability_layers",
+      "breakpoints": true
     }
   ]
 }

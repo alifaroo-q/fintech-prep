@@ -20,7 +20,7 @@ The curriculum follows the [Fintech Engineering Handbook](https://handbook.finte
 | 09 | `packages/09-adversarial-testing` | Property-Based & Chaos Testing | Invariants hold after every step |
 | 10 | `packages/10-end-to-end-flows` | Capstone: Out, In, Within | All of the above, composed |
 
-[MODULES.md](MODULES.md) has each module's handbook reading, primitives, and exercise prompt. Modules 01 and 02 are implemented so far.
+[MODULES.md](MODULES.md) has each module's handbook reading, primitives, and exercise prompt. Modules 01–04 are implemented so far. See [module 03's guide](packages/03-funds-reservation/README.md) for the card lifecycle and reservation protocol, and [module 04's guide](packages/04-idempotency/README.md) for safe retries.
 
 Module 01 has a visual explainer: [docs/01-ledger-double-entry.html](docs/01-ledger-double-entry.html). Open it in a browser.
 
